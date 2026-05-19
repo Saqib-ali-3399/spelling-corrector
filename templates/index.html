@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spelling Corrector</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 20h9"></path>
+                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1>Spelling Corrector</h1>
+                    <p class="subtitle">Spelling correction tool</p>
+                </div>
+            </div>
+            <nav>
+                <button class="nav-btn active" data-tab="single">Single Word</button>
+                <button class="nav-btn" data-tab="sentence">Sentence</button>
+                <button class="nav-btn" data-tab="learn">Learn</button>
+                <button class="nav-btn" data-tab="stats">Stats</button>
+            </nav>
+        </header>
+
+        <main>
+            <!-- Single Word Correction Tab -->
+            <section id="single-tab" class="tab-content active">
+                <div class="card">
+                    <h2>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <path d="m21 21-4.35-4.35"></path>
+                        </svg>
+                        Single Word Correction
+                    </h2>
+                    <p class="card-description">Enter a misspelled word and see the correction with edit operations.</p>
+                    
+                    <div class="input-group">
+                        <input type="text" id="word-input" placeholder="Enter a word (e.g., 'speling', 'recieve', 'occured')" autocomplete="off">
+                        <button id="correct-btn" class="btn btn-primary">Correct</button>
+                    </div>
+
+                    <div id="word-result" class="result hidden">
+                        <div class="result-header">
+                            <span class="status-badge" id="word-status"></span>
+                        </div>
+                        <div class="correction-display">
+                            <div class="word-box original">
+                                <label>Original</label>
+                                <span id="original-word"></span>
+                            </div>
+                            <div class="arrow">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M5 12h14"></path>
+                                    <path d="m12 5 7 7-7 7"></path>
+                                </svg>
+                            </div>
+                            <div class="word-box corrected">
+                                <label>Corrected</label>
+                                <span id="corrected-word"></span>
+                            </div>
+                        </div>
+                        <div class="probability-bar">
+                            <label>Word Probability</label>
+                            <div class="bar-container">
+                                <div class="bar-fill" id="prob-fill"></div>
+                            </div>
+                            <span id="prob-value"></span>
+                        </div>
+                        <div id="edit-operations" class="hidden">
+                            <h3>Edit Operations</h3>
+                            <div id="operations-list" class="operations-list"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card examples-card">
+                    <h3>Try These Examples</h3>
+                    <div class="examples">
+                        <button class="example-btn" data-word="speling">speling</button>
+                        <button class="example-btn" data-word="recieve">recieve</button>
+                        <button class="example-btn" data-word="occured">occured</button>
+                        <button class="example-btn" data-word="seperate">seperate</button>
+                        <button class="example-btn" data-word="definately">definately</button>
+                        <button class="example-btn" data-word="accomodate">accomodate</button>
+                        <button class="example-btn" data-word="untill">untill</button>
+                        <button class="example-btn" data-word="wierd">wierd</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sentence Correction Tab -->
+            <section id="sentence-tab" class="tab-content">
+                <div class="card">
+                    <h2>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                        </svg>
+                        Sentence Correction
+                    </h2>
+                    <p class="card-description">Enter a sentence with misspelled words to correct all of them at once.</p>
+                    
+                    <div class="textarea-group">
+                        <textarea id="sentence-input" placeholder="Enter a sentence (e.g., 'I hav a speling mistak in this sentense')"></textarea>
+                        <button id="correct-sentence-btn" class="btn btn-primary">Correct Sentence</button>
+                    </div>
+
+                    <div id="sentence-result" class="result hidden">
+                        <div class="sentence-comparison">
+                            <div class="sentence-box">
+                                <label>Original</label>
+                                <p id="original-sentence"></p>
+                            </div>
+                            <div class="sentence-box corrected-box">
+                                <label>Corrected</label>
+                                <p id="corrected-sentence"></p>
+                            </div>
+                        </div>
+                        <div id="word-corrections" class="word-corrections"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Learn Tab -->
+            <section id="learn-tab" class="tab-content">
+                <div class="card learn-card">
+                    <h2>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                        </svg>
+                        How Spelling Correction Works
+                    </h2>
+                    
+                    <div class="learn-sections">
+                        <div class="learn-section">
+                            <h3>1. Edit Distance Operations</h3>
+                            <p>Spelling correction uses four types of edit operations to transform a misspelled word into a correct one:</p>
+                            <div class="operations-grid">
+                                <div class="operation-card">
+                                    <div class="op-icon deletion">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                                        </svg>
+                                    </div>
+                                    <h4>Deletion</h4>
+                                    <p>Remove a character</p>
+                                    <code>th<span class="highlight">e</span> → the</code>
+                                </div>
+                                <div class="operation-card">
+                                    <div class="op-icon insertion">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                                        </svg>
+                                    </div>
+                                    <h4>Insertion</h4>
+                                    <p>Add a character</p>
+                                    <code>teh <span class="highlight">+</span> e → thee</code>
+                                </div>
+                                <div class="operation-card">
+                                    <div class="op-icon replacement">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
+                                        </svg>
+                                    </div>
+                                    <h4>Replacement</h4>
+                                    <p>Replace a character</p>
+                                    <code>rec<span class="highlight">i</span>eive → rec<span class="highlight">e</span>ieve</code>
+                                </div>
+                                <div class="operation-card">
+                                    <div class="op-icon transposition">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <polyline points="17 1 21 5 17 9"></polyline>
+                                            <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                                            <polyline points="7 23 3 19 7 15"></polyline>
+                                            <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+                                        </svg>
+                                    </div>
+                                    <h4>Transposition</h4>
+                                    <p>Swap adjacent characters</p>
+                                    <code>t<span class="highlight">eh</span> → t<span class="highlight">he</span></code>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="learn-section">
+                            <h3>2. Probability & Word Frequency</h3>
+                            <p>The corrector uses a large text corpus to learn word frequencies. More common words are preferred as corrections:</p>
+                            <div class="formula-box">
+                                <code>P(word) = count(word) / total_words</code>
+                                <p class="formula-desc">Words that appear more frequently in the corpus have higher probability.</p>
+                            </div>
+                        </div>
+
+                        <div class="learn-section">
+                            <h3>3. Peter Norvig's Algorithm</h3>
+                            <p>This implementation is based on Peter Norvig's famous spelling corrector:</p>
+                            <ol class="algorithm-steps">
+                                <li><strong>Check</strong> if the word exists in the corpus</li>
+                                <li><strong>Generate</strong> all words at edit distance 1</li>
+                                <li><strong>Filter</strong> to only known words from corpus</li>
+                                <li><strong>If none found</strong>, generate words at edit distance 2</li>
+                                <li><strong>Select</strong> the word with highest probability</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Stats Tab -->
+            <section id="stats-tab" class="tab-content">
+                <div class="card">
+                    <h2>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 20V10"></path>
+                            <path d="M12 20V4"></path>
+                            <path d="M6 20v-6"></path>
+                        </svg>
+                        Corpus Statistics
+                    </h2>
+                    
+                    <div id="stats-content" class="stats-content">
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-value" id="total-words">-</div>
+                                <div class="stat-label">Total Words</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" id="unique-words">-</div>
+                                <div class="stat-label">Unique Words</div>
+                            </div>
+                        </div>
+                        <div class="top-words-section">
+                            <h3>Top 20 Most Frequent Words</h3>
+                            <div id="top-words-list" class="top-words-list"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>NLP Lab 4 - Spelling Corrector | AI-23 Batch</p>
+            <p class="footer-note">Based on Peter Norvig's spelling corrector algorithm</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
